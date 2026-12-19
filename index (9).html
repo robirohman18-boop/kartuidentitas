@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Kartu Pelajar SD - Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0b3a8f;--navy2:#082d70;--blue:#1f6feb;--green:#12b76a;--orange:#f59e0b;--purple:#8e3fd6;--text:#1b2437;--muted:#6b7488;--line:#e6eaf2;--bg:#f3f6fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+a{text-decoration:none;color:inherit}
+/* Sidebar */
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:linear-gradient(180deg,#0b3a8f,#082d70);color:#fff;overflow-y:auto;z-index:50;transition:transform .25s;padding-bottom:20px}
+.brand{text-align:center;padding:18px 10px 14px}
+.logo{width:82px;height:82px;margin:0 auto 8px;border-radius:50%;background:#1f6feb;border:3px solid #cfe0ff;display:grid;place-items:center;font-size:38px}
+.brand b{display:block;font-size:18px}.brand small{font-size:13px}
+.menu{list-style:none;margin-top:6px}
+.menu>li>a,.menu>li>button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;color:#fff;background:none;border:0;font:600 13.5px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.menu i.ic{width:20px;text-align:center;font-size:16px}
+.menu .chev{margin-left:auto;font-size:11px;transition:transform .2s}
+.menu li.open .chev{transform:rotate(180deg)}
+.menu>li.active>a{background:#1f6feb;margin:0 8px 6px 0;border-radius:0 6px 6px 0;padding:12px 16px}
+.sub{list-style:none;display:none;margin:0 0 6px 28px;border-left:1px solid rgba(255,255,255,.25);padding-left:0}
+.open>.sub{display:block}
+.sub a{display:block;padding:6px 0 6px 30px;font-size:13px;color:#e8efff}
+.sub a:hover{color:#fff;text-decoration:underline}
+.logout{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 16px 0;padding:12px;background:#d92d20;border-radius:6px;font-weight:700}
+/* Main */
+.main{margin-left:235px;min-height:100vh}
+.topbar{height:75px;background:#fff;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.burger{background:none;border:0;font-size:24px;color:#0b3a8f;cursor:pointer}
+.title b{display:block;font-size:20px}.title span{font-size:14px;color:#2a3550}
+.spacer{flex:1}
+.ta{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding-right:18px;border-right:1px solid var(--line);height:40px}
+.ta i.cal{font-size:28px;color:#1f6feb}.ta b{display:block;font-size:15px}
+.user{display:flex;align-items:center;gap:10px;cursor:pointer}
+.avatar{width:48px;height:48px;border-radius:50%;background:#bcd7ff;display:grid;place-items:center;font-size:26px}
+.user b{display:block;font-size:15px}.user span{font-size:13px;color:var(--muted)}
+.content{padding:12px 18px 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 4px rgba(20,40,90,.06)}
+/* Banner */
+.banner{height:202px;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(180deg,#8fd0f7 0%,#d4efff 60%,#bfe7a0 100%);display:flex;align-items:center}
+.kids{font-size:108px;line-height:1;padding-left:40px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.15));z-index:2}
+.btext{margin-left:20px;z-index:2}
+.btext h3{font-size:24px}.btext h2{font-size:42px;line-height:1.1;margin:2px 0 8px}.btext p{font-size:16px}
+.school{position:absolute;right:30px;bottom:0;width:430px;height:170px}
+.hill{position:absolute;left:0;right:0;bottom:0;height:34px;background:#6cbf47}
+.tree{position:absolute;bottom:20px;width:70px;height:100px;background:radial-gradient(circle at 50% 35%,#2f9a3c 0 40px,transparent 41px);}
+.tree:after{content:"";position:absolute;left:30px;bottom:-14px;width:10px;height:50px;background:#7a4a24;z-index:-1}
+.b1{left:-10px}.b2{right:-20px;height:110px}
+.building{position:absolute;left:70px;right:48px;bottom:30px;height:90px;background:#f7e9c4;border-top:12px solid #d43a3a;border-radius:2px;display:grid;grid-template-columns:repeat(8,1fr);gap:8px;padding:12px 10px}
+.building:before{content:"";position:absolute;left:-12px;right:-12px;top:-30px;height:20px;background:#e04646;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.building span{background:#5aa6e8;border:2px solid #fff;height:24px}
+.flag{position:absolute;right:22px;bottom:120px;width:3px;height:70px;background:#555}
+.flag:after{content:"";position:absolute;left:3px;top:0;width:44px;height:28px;background:linear-gradient(#e11d2e 50%,#fff 50%);border:1px solid #ddd}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.stat{border-radius:8px;color:#fff;padding:14px 16px 10px;display:flex;gap:16px;position:relative;min-height:120px}
+.stat .si{font-size:42px;width:56px;opacity:.95;padding-top:8px}
+.stat small{font-size:15px}.stat h4{font-size:24px;margin:2px 0}.stat .tr{font-size:13px;font-weight:600;color:#c8ffd9}
+.stat .tr.dn{color:#fff}
+.stat a{position:absolute;right:16px;bottom:10px;font-size:13px;font-weight:600}
+.s1{background:#1f6feb}.s2{background:#10b981}.s3{background:#f59e0b}.s4{background:#8e3fd6}
+.s1 .tr{color:#ffd54a}.s2 .tr{color:#ffd54a}.s3 .tr{color:#ffe08a}.s4 .tr{color:#ffd54a}
+/* Rows */
+.row{display:grid;gap:16px;margin-top:18px}
+.r1{grid-template-columns:1.9fr 1fr}.r2{grid-template-columns:1.9fr 1fr}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.ch h5{font-size:17px;display:flex;align-items:center;gap:10px}.ch h5 i{color:#1f6feb}
+.sel{border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:14px inherit;font-family:inherit;background:#fff;color:var(--text)}
+.chart-box{padding:0 16px 14px;height:260px}
+.donut-wrap{display:flex;align-items:center;gap:22px;padding:14px 20px 20px}
+.donut{position:relative;width:200px;height:200px;flex:none}
+.dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dc b{font-size:32px}.dc span{font-size:16px}
+.legend{list-style:none;display:grid;gap:12px}
+.legend li{display:flex;gap:10px;font-size:16px;line-height:1.25}
+.legend i{width:13px;height:13px;border-radius:50%;margin-top:5px;flex:none}
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f5f7fb;text-align:left;padding:7px 12px;font-weight:700;border-top:1px solid var(--line)}
+td{padding:6px 12px;border-top:1px solid var(--line)}
+.badge{background:#d1fadf;color:#067647;border-radius:4px;padding:1px 8px;font-weight:700;font-size:13px}
+.act{display:inline-flex;gap:6px}
+.act button{width:25px;height:20px;border:0;border-radius:4px;color:#fff;font-size:11px;cursor:pointer}
+.ab{background:#1f6feb}.ag{background:#16a34a}.ao{background:#f59e0b}
+.link{color:#1f6feb;font-weight:600;font-size:13px}
+/* Quick menu */
+.qm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 14px 14px}
+.qm a{border-radius:6px;text-align:center;padding:12px 4px;font-weight:600;font-size:13px;line-height:1.25;display:flex;flex-direction:column;gap:6px;align-items:center;min-height:84px;justify-content:center;transition:transform .15s}
+.qm a:hover{transform:translateY(-2px)}
+.qm i{font-size:24px}
+.q1{background:#bcd6ff;color:#0b3a8f}.q2{background:#b6f0d3;color:#0a6b43}.q3{background:#fcd9a6;color:#a14a00}
+.q4{background:#d9c2f5;color:#5a1fa3}.q5{background:#bfe9f7;color:#0b5575}.q6{background:#a8c0ee;color:#0b2f73}
+/* Responsive */
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.r1,.r2{grid-template-columns:1fr}.school{display:none}}
+@media(max-width:860px){.sidebar{transform:translateX(-100%)}body.nav .sidebar{transform:none}.main{margin-left:0}.ta,.user span{display:none}.kids{font-size:70px;padding-left:16px}.btext h2{font-size:30px}.btext h3{font-size:18px}}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.donut-wrap{flex-direction:column}.qm{grid-template-columns:repeat(2,1fr)}.title b{font-size:16px}.table-wrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="logo">🦅</div><b>Kartu Pelajar SD</b><small>Digital &amp; Terintegrasi</small></div>
+  <ul class="menu">
+    <li class="active"><a href="#"><i class="ic fa-solid fa-house"></i>Dashboard</a></li>
+    <li class="open"><button><i class="ic fa-solid fa-table-list"></i>Data Master<i class="chev fa-solid fa-chevron-down"></i></button>
+      <ul class="sub"><li><a href="#">Data Sekolah</a></li><li><a href="#">Data Siswa</a></li><li><a href="#">Data Kelas</a></li><li><a href="#">Data Guru</a></li><li><a href="#">Data Tahun Ajaran</a></li></ul></li>
+    <li class="open"><button><i class="ic fa-solid fa-id-card"></i>Pengelolaan Kartu<i class="chev fa-solid fa-chevron-down"></i></button>
+      <ul class="sub"><li><a href="#">Penerbitan Kartu</a></li><li><a href="#">Update Data Kartu</a></li><li><a href="#">Cetak Kartu</a></li></ul></li>
+    <li class="open"><button><i class="ic fa-solid fa-user-check"></i>Absensi &amp; Kehadiran<i class="chev fa-solid fa-chevron-down"></i></button>
+      <ul class="sub" style="border-left:0"><li><a href="#" style="padding-left:12px">Absensi Siswa</a></li><li><a href="#" style="padding-left:12px">Rekap Kehadiran</a></li></ul></li>
+    <li class="open"><button><i class="ic fa-solid fa-file-lines"></i>Laporan<i class="chev fa-solid fa-chevron-down"></i></button>
+      <ul class="sub" style="border-left:0"><li><a href="#" style="padding-left:12px">Laporan Kartu Pelajar</a></li><li><a href="#" style="padding-left:12px">Laporan Kehadiran</a></li><li><a href="#" style="padding-left:12px">Laporan Siswa</a></li></ul></li>
+    <li class="open"><button><i class="ic fa-solid fa-gear"></i>Pengaturan<i class="chev fa-solid fa-chevron-down"></i></button>
+      <ul class="sub" style="border-left:0"><li><a href="#" style="padding-left:12px">Pengaturan Aplikasi</a></li><li><a href="#" style="padding-left:12px">Pengguna &amp; Hak Akses</a></li><li><a href="#" style="padding-left:12px">Backup &amp; Restore</a></li></ul></li>
+    <li class="open"><button><i class="ic fa-solid fa-circle-question"></i>Bantuan<i class="chev fa-solid fa-chevron-down"></i></button>
+      <ul class="sub" style="border-left:0"><li><a href="#" style="padding-left:12px">Panduan Penggunaan</a></li><li><a href="#" style="padding-left:12px">Tentang Aplikasi</a></li></ul></li>
+  </ul>
+  <a class="logout" href="#"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" id="burger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="title"><b>Aplikasi Kartu Pelajar SD</b><span>SD Negeri 001 Maju Jaya</span></div>
+    <div class="spacer"></div>
+    <div class="ta"><i class="cal fa-regular fa-calendar-days"></i><div><small>Tahun Ajaran</small><b>2025/2026</b></div><i class="fa-solid fa-chevron-down" style="font-size:11px"></i></div>
+    <div class="user"><div class="avatar">👨‍💼</div><div><b>admin</b><span>Administrator</span></div><i class="fa-solid fa-chevron-down" style="font-size:11px"></i></div>
+  </header>
+
+  <main class="content">
+    <section class="banner">
+      <div class="kids">🧒👧</div>
+      <div class="btext"><h3>Selamat Datang di Aplikasi</h3><h2>Kartu Pelajar SD</h2><p>Kelola data kartu pelajar dengan mudah, cepat dan aman.</p></div>
+      <div class="school"><div class="tree b1"></div><div class="flag"></div><div class="building"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="tree b2"></div><div class="hill"></div></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat s1"><i class="si fa-solid fa-users"></i><div><small>Total Siswa</small><h4>428 Siswa</h4><div class="tr">↑ 2,4%</div></div><a href="#">Lihat Detail →</a></div>
+      <div class="stat s2"><i class="si fa-regular fa-id-card"></i><div><small>Kartu Diterbitkan</small><h4>420 Kartu</h4><div class="tr">↑ 1,9%</div></div><a href="#">Lihat Detail →</a></div>
+      <div class="stat s3"><i class="si fa-regular fa-clock"></i><div><small>Dalam Proses</small><h4>8 Kartu</h4><div class="tr dn">↓ 0,5%</div></div><a href="#">Lihat Detail →</a></div>
+      <div class="stat s4"><i class="si fa-regular fa-circle-check"></i><div><small>Aktif</small><h4>418 Kartu</h4><div class="tr">↑ 98,1%</div></div><a href="#">Lihat Detail →</a></div>
+    </section>
+
+    <section class="row r1">
+      <div class="card">
+        <div class="ch"><h5><i class="fa-solid fa-chart-column"></i>Grafik Penerbitan Kartu</h5>
+          <select class="sel"><option>Tahun Ajaran 2025/2026</option><option>Tahun Ajaran 2024/2025</option></select></div>
+        <div class="chart-box"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h5><i class="fa-solid fa-circle-plus"></i>Status Kartu</h5></div>
+        <div class="donut-wrap">
+          <div class="donut"><canvas id="donutChart"></canvas><div class="dc"><b>98,1%</b><span>Aktif</span></div></div>
+          <ul class="legend">
+            <li><i style="background:#2f80ff"></i><div>Aktif<br>418 (98,1%)</div></li>
+            <li><i style="background:#ff8a1f"></i><div>Tidak Aktif<br>6 (1,4%)</div></li>
+            <li><i style="background:#c5cbe0"></i><div>Expired<br>2 (0,5%)</div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="row r2">
+      <div class="card">
+        <div class="ch"><h5><i class="fa-regular fa-id-card"></i>Kartu Terbaru</h5><a class="link" href="#">Lihat Semua →</a></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>No</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th><th>Tanggal Cetak</th><th style="text-align:center">Aksi</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="ch"><h5 style="font-size:15px"><i class="fa-solid fa-bolt"></i>Menu Cepat</h5></div>
+        <div class="qm">
+          <a href="#" class="q1"><i class="fa-regular fa-id-card"></i>Cetak<br>Kartu Pelajar</a>
+          <a href="#" class="q2"><i class="fa-solid fa-users"></i>Kelola<br>Data Siswa</a>
+          <a href="#" class="q3"><i class="fa-solid fa-qrcode"></i>Scan<br>Kartu</a>
+          <a href="#" class="q4"><i class="fa-solid fa-chart-column"></i>Laporan<br>Kehadiran</a>
+          <a href="#" class="q5"><i class="fa-solid fa-gear"></i>Pengaturan<br>Aplikasi</a>
+          <a href="#" class="q6"><i class="fa-solid fa-book-open"></i>Panduan<br>Penggunaan</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Sidebar
+document.getElementById('burger').onclick=()=>document.body.classList.toggle('nav');
+document.querySelectorAll('.menu > li > button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+
+// Tabel kartu terbaru
+const data=[["Ahmad Fauzi","III A","15 Apr 2025"],["Siti Nurhaliza","III B","15 Apr 2025"],["Budi Santoso","IV A","14 Apr 2025"],["Dewi Anggraini","IV B","14 Apr 2025"],["Raka Pratama","V A","13 Apr 2025"]];
+document.getElementById('tbody').innerHTML=data.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td><span class="badge">Aktif</span></td><td>${r[2]}</td><td style="text-align:center"><span class="act"><button class="ab" title="Lihat"><i class="fa-solid fa-eye"></i></button><button class="ag" title="Cetak"><i class="fa-solid fa-print"></i></button><button class="ao" title="Unduh"><i class="fa-regular fa-id-card"></i></button></span></td></tr>`).join('');
+
+// Grafik garis
+const lbl=["Jul","Agu","Sep","Okt","Nov","Des"];
+const mk=(label,data,c)=>({label,data,borderColor:c,backgroundColor:c+"22",pointBackgroundColor:c,pointBorderColor:"#fff",pointRadius:5,borderWidth:2.5,fill:true,tension:.35});
+new Chart(document.getElementById('lineChart'),{type:'line',
+ data:{labels:lbl,datasets:[mk("Diterbitkan",[200,330,400,425,435,443],"#1f6feb"),mk("Dalam Proses",[30,62,75,85,95,100],"#12b76a")]},
+ options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:10,font:{size:12}}}},
+  scales:{y:{min:0,max:500,ticks:{stepSize:100},grid:{color:'#e9edf5'}},x:{grid:{display:false}}}}});
+
+// Donat status
+new Chart(document.getElementById('donutChart'),{type:'doughnut',
+ data:{labels:["Aktif","Tidak Aktif","Expired"],datasets:[{data:[418,6,2],backgroundColor:["#2f80ff","#ff8a1f","#c5cbe0"],borderWidth:0}]},
+ options:{cutout:'74%',responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}}}});
+</script>
+</body>
+</html>
